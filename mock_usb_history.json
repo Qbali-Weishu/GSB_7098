@@ -1,0 +1,69 @@
+{
+  "usb_devices": [
+    {
+      "device_name": "Kingston DataTraveler 3.0 USB Device",
+      "serial_number": "0019F63A78B4BF10559AC5E6&0",
+      "vendor_id": "0951",
+      "product_id": "1666",
+      "vendor_name": "Kingston",
+      "product_name": "DataTraveler 3.0",
+      "revision": "1.00",
+      "first_connect_time": "2026-01-15T10:30:45Z",
+      "last_connect_time": "2026-04-20T14:22:18Z",
+      "last_remove_time": "2026-04-20T14:35:02Z",
+      "friendly_name": "Kingston DataTraveler 3.0 USB Device",
+      "device_type": "Disk",
+      "mounted_volumes": ["E:"]
+    },
+    {
+      "device_name": "SanDisk Extreme USB Device",
+      "serial_number": "AA010123456789ABCDEF&0",
+      "vendor_id": "0781",
+      "product_id": "5583",
+      "vendor_name": "SanDisk",
+      "product_name": "Extreme",
+      "revision": "0001",
+      "first_connect_time": "2026-02-28T09:15:30Z",
+      "last_connect_time": "2026-04-25T16:45:12Z",
+      "last_remove_time": null,
+      "friendly_name": "SanDisk Extreme USB Device",
+      "device_type": "Disk",
+      "mounted_volumes": ["F:"]
+    },
+    {
+      "device_name": "Samsung Type-C USB Device",
+      "serial_number": "0376022080001660&0",
+      "vendor_id": "04E8",
+      "product_id": "61B6",
+      "vendor_name": "Samsung",
+      "product_name": "Type-C",
+      "revision": "1100",
+      "first_connect_time": "2026-03-10T11:20:15Z",
+      "last_connect_time": "2026-04-18T08:30:45Z",
+      "last_remove_time": "2026-04-18T09:15:30Z",
+      "friendly_name": "Samsung Type-C USB Device",
+      "device_type": "Disk",
+      "mounted_volumes": ["G:"]
+    },
+    {
+      "device_name": "WD My Passport 25E2 USB Device",
+      "serial_number": "575834314138373330383738&0",
+      "vendor_id": "1058",
+      "product_id": "25E2",
+      "vendor_name": "WD",
+      "product_name": "My Passport 25E2",
+      "revision": "1015",
+      "first_connect_time": "2026-04-01T14:05:20Z",
+      "last_connect_time": "2026-04-27T10:15:30Z",
+      "last_remove_time": "2026-04-27T11:20:45Z",
+      "friendly_name": "WD My Passport 25E2 USB Device",
+      "device_type": "Disk",
+      "mounted_volumes": ["H:", "I:"]
+    }
+  ],
+  "metadata": {
+    "generated_at": "2026-04-28T12:00:00Z",
+    "format_version": "1.0",
+    "description": "Mock USB device history for testing the USB history parser tool"
+  }
+}
