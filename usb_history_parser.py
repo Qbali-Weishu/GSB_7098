@@ -26,7 +26,7 @@ class USBRegistryReader:
     def _convert_filetime(self, ft_high: int, ft_low: int) -> str:
         ft = (ft_high << 32) | ft_low
         try:
-            dt = datetime(1601, 1, 1, tzinfo=timezone.utc) + timezone.timedelta(microseconds=ft // 10)
+            dt = datetime(1601, 1, 1, tzinfo=timezone.utc) + datetime.timedelta(microseconds=ft // 10)
             return dt.isoformat().replace('+00:00', 'Z')
         except (OverflowError, ValueError):
             return ''
@@ -230,11 +230,11 @@ class USBRegistryReader:
         return [
             {
                 'device_name': 'Kingston DataTraveler 3.0 USB Device',
-                'serial_number': '0019F63A78B4BF10559AC5E6',
+                'serial_number': '0019F63A78B4BF10559AC5E6&0',
                 'vendor_id': '0951',
                 'product_id': '1666',
                 'vendor_name': 'Kingston',
-                'product_name': 'DataTraveler_3.0',
+                'product_name': 'DataTraveler 3.0',
                 'first_connect_time': '2026-01-15T10:30:45Z',
                 'last_connect_time': '2026-04-20T14:22:18Z',
                 'last_remove_time': '2026-04-20T14:35:02Z',
@@ -245,7 +245,7 @@ class USBRegistryReader:
             },
             {
                 'device_name': 'SanDisk Extreme USB Device',
-                'serial_number': 'AA010123456789ABCDEF',
+                'serial_number': 'AA010123456789ABCDEF&0',
                 'vendor_id': '0781',
                 'product_id': '5583',
                 'vendor_name': 'SanDisk',
@@ -256,6 +256,36 @@ class USBRegistryReader:
                 'device_type': 'Disk',
                 'mounted_volumes': ['F:'],
                 'status': 'Connected',
+                'source': 'Mock Registry (Demo)'
+            },
+            {
+                'device_name': 'Samsung Type-C USB Device',
+                'serial_number': '0376022080001660&0',
+                'vendor_id': '04E8',
+                'product_id': '61B6',
+                'vendor_name': 'Samsung',
+                'product_name': 'Type-C',
+                'first_connect_time': '2026-03-10T11:20:15Z',
+                'last_connect_time': '2026-04-18T08:30:45Z',
+                'last_remove_time': '2026-04-18T09:15:30Z',
+                'device_type': 'Disk',
+                'mounted_volumes': ['G:'],
+                'status': 'Disconnected',
+                'source': 'Mock Registry (Demo)'
+            },
+            {
+                'device_name': 'WD My Passport 25E2 USB Device',
+                'serial_number': '575834314138373330383738&0',
+                'vendor_id': '1058',
+                'product_id': '25E2',
+                'vendor_name': 'WD',
+                'product_name': 'My Passport 25E2',
+                'first_connect_time': '2026-04-01T14:05:20Z',
+                'last_connect_time': '2026-04-27T10:15:30Z',
+                'last_remove_time': '2026-04-27T11:20:45Z',
+                'device_type': 'Disk',
+                'mounted_volumes': ['H:', 'I:'],
+                'status': 'Disconnected',
                 'source': 'Mock Registry (Demo)'
             }
         ]
@@ -341,8 +371,8 @@ class USBHistoryParser:
             print(f"Warning: Error sorting devices: {e}")
 
     def format_time(self, time_str: str) -> str:
-        if not time_str:
-            return 'N/A'
+        if not time_str or time_str is None:
+            return '[信息缺失]'
         try:
             dt = datetime.fromisoformat(time_str.replace('Z', '+00:00'))
             return dt.strftime('%Y-%m-%d %H:%M:%S UTC')
@@ -407,7 +437,11 @@ class USBHistoryParser:
         
         try:
             events = []
+            devices_with_missing_info = []
+            
             for device in self.devices:
+                missing_info = []
+                
                 if device['first_connect_time']:
                     events.append({
                         'time': device['first_connect_time'],
@@ -415,6 +449,8 @@ class USBHistoryParser:
                         'device': device['device_name'],
                         'serial': device['serial_number']
                     })
+                else:
+                    missing_info.append('首次连接时间')
                 
                 if device['last_connect_time']:
                     events.append({
@@ -423,6 +459,8 @@ class USBHistoryParser:
                         'device': device['device_name'],
                         'serial': device['serial_number']
                     })
+                else:
+                    missing_info.append('最后连接时间')
                 
                 if device.get('last_remove_time'):
                     events.append({
@@ -430,6 +468,13 @@ class USBHistoryParser:
                         'type': 'Remove',
                         'device': device['device_name'],
                         'serial': device['serial_number']
+                    })
+                
+                if missing_info:
+                    devices_with_missing_info.append({
+                        'device_name': device['device_name'],
+                        'serial_number': device['serial_number'],
+                        'missing_info': missing_info
                     })
             
             events.sort(key=lambda x: x.get('time', '') or '')
@@ -440,10 +485,22 @@ class USBHistoryParser:
             print(f"{'Time':<25} {'Event Type':<15} {'Device Name':<40} {'Serial Number':<20}")
             print("-" * 100)
             
-            for event in events:
-                print(f"{self.format_time(event['time']):<25} {event['type']:<15} {event['device']:<40} {event['serial']:<20}")
+            if events:
+                for event in events:
+                    print(f"{self.format_time(event['time']):<25} {event['type']:<15} {event['device']:<40} {event['serial']:<20}")
+            else:
+                print("(没有可用的时间线事件数据)")
             
             print("=" * 100)
+            
+            if devices_with_missing_info:
+                print("\n注意：以下设备存在信息缺失，部分事件未在时间线中显示：")
+                print("-" * 80)
+                for dev in devices_with_missing_info:
+                    missing_str = '、'.join(dev['missing_info'])
+                    print(f"  设备: {dev['device_name']} (序列号: {dev['serial_number']})")
+                    print(f"  缺失信息: {missing_str}")
+                    print()
         except Exception as e:
             print(f"Error generating timeline output: {e}")
 
